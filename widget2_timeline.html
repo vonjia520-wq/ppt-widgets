@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>互動元件 2：互動時間軸</title>
+  <style>
+    /* 1. 簡報嵌入必備：透明背景 + 隱藏捲軸 */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: transparent !important;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      overflow: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+    /* 2. 容器設定 */
+    .timeline-wrapper {
+      max-width: 780px;
+      margin: 24px auto;
+      padding: 28px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 30px rgba(30, 41, 59, 0.08);
+    }
+
+    /* 橫向時間軸軌道 */
+    .steps-track {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-bottom: 28px;
+    }
+    .steps-track::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 10%;
+      right: 10%;
+      height: 3px;
+      background: #cbd5e1;
+      z-index: 1;
+    }
+
+    .step-node {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      cursor: pointer;
+      width: 25%;
+    }
+    .step-circle {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      color: #64748b;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .step-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      transition: color 0.3s ease;
+    }
+
+    /* 啟動狀態 */
+    .step-node.active .step-circle {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #ffffff;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.2);
+    }
+    .step-node.active .step-label {
+      color: #1e293b;
+    }
+
+    /* 內容展示面板 */
+    .detail-box {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 24px;
+      border-radius: 14px;
+      border-left: 5px solid #3b82f6;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      animation: fadeIn 0.3s ease;
+    }
+    .detail-box h3 { color: #1e293b; font-size: 18px; margin-bottom: 8px; }
+    .detail-box p { color: #475569; font-size: 15px; line-height: 1.6; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="timeline-wrapper">
+    <div class="steps-track">
+      <div class="step-node active" data-step="0">
+        <div class="step-circle">1</div>
+        <div class="step-label">環境打底</div>
+      </div>
+      <div class="step-node" data-step="1">
+        <div class="step-circle">2</div>
+        <div class="step-label">AI 視覺素材</div>
+      </div>
+      <div class="step-node" data-step="2">
+        <div class="step-circle">3</div>
+        <div class="step-label">HTML 元件</div>
+      </div>
+      <div class="step-node" data-step="3">
+        <div class="step-circle">4</div>
+        <div class="step-label">PPT 整合</div>
+      </div>
+    </div>
+
+    <div class="detail-box" id="detailBox">
+      <h3 id="detailTitle">階段一：網頁鐵三角與環境建置</h3>
+      <p id="detailDesc">安裝 VS Code 與 Live Server，理解 HTML 骨架、CSS 外觀與 JavaScript 互動邏輯的基礎分工。</p>
+    </div>
+  </div>
+
+  <script>
+    const timelineData = [
+      {
+        title: "階段一：網頁鐵三角與環境建置",
+        desc: "安裝 VS Code 與 Live Server，理解 HTML 骨架、CSS 外觀與 JavaScript 互動邏輯的基礎分工。"
+      },
+      {
+        title: "階段二：AI 視覺與 3D 角色素材",
+        desc: "鎖定統一風格提示詞，產出 16:9 教室背景與去背 3D 講師、機器人角色 PNG。"
+      },
+      {
+        title: "階段三：HTML 互動元件實戰",
+        desc: "開發篩選表、時間軸與對比滑桿，並設定透明背景與隱藏捲軸以完美融入投影片。"
+      },
+      {
+        title: "階段四：GitHub 部署與 PPT 嵌入",
+        desc: "透過 GitHub Pages 取得 HTTPS 網址，嵌入 PowerPoint 並調整圖層前後順序。"
+      }
+    ];
+
+    const nodes = document.querySelectorAll('.step-node');
+    const titleEl = document.getElementById('detailTitle');
+    const descEl = document.getElementById('detailDesc');
+    const boxEl = document.getElementById('detailBox');
+
+    nodes.forEach(node => {
+      node.addEventListener('click', () => {
+        nodes.forEach(n => n.classList.remove('active'));
+        node.classList.add('active');
+
+        const idx = node.getAttribute('data-step');
+        titleEl.textContent = timelineData[idx].title;
+        descEl.textContent = timelineData[idx].desc;
+
+        boxEl.style.animation = 'none';
+        boxEl.offsetHeight; 
+        boxEl.style.animation = 'fadeIn 0.3s ease';
+      });
+    });
+  </script>
+
+</body>
+</html>

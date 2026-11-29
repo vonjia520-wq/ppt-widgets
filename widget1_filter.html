@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>互動元件 1：分類篩選表</title>
+  <style>
+    /* 1. 簡報嵌入必備：透明背景 + 隱藏捲軸 */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: transparent !important;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+    /* 2. 毛玻璃卡片設計（搭配你的 3D 教室） */
+    .widget-container {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(30, 41, 59, 0.08);
+    }
+
+    /* 篩選按鈕列 */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 8px 18px;
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.8);
+      color: #475569;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .filter-btn:hover { background: #f1f5f9; }
+    .filter-btn.active {
+      background: #3b82f6;
+      color: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    /* 卡片網格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .item-card {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .item-card:hover { transform: translateY(-3px); }
+    .item-card.hidden { display: none; }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .item-card h4 { color: #1e293b; font-size: 16px; margin-bottom: 6px; }
+    .item-card p { color: #64748b; font-size: 13px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <div class="widget-container">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">全部項目</button>
+      <button class="filter-btn" data-filter="visual">視覺設計</button>
+      <button class="filter-btn" data-filter="code">網頁互動</button>
+      <button class="filter-btn" data-filter="deploy">雲端部署</button>
+    </div>
+
+    <div class="grid">
+      <div class="item-card" data-category="visual">
+        <span class="tag">視覺設計</span>
+        <h4>3D 場景與角色</h4>
+        <p>統一柔和磨砂質感，打造沉浸式簡報舞台背景。</p>
+      </div>
+      <div class="item-card" data-category="code">
+        <span class="tag">網頁互動</span>
+        <h4>動態篩選卡片</h4>
+        <p>一鍵過濾分類資訊，讓觀眾聚焦核心重點。</p>
+      </div>
+      <div class="item-card" data-category="deploy">
+        <span class="tag">雲端部署</span>
+        <h4>GitHub Pages</h4>
+        <p>免費託管靜態網頁，取得 HTTPS 安全嵌入連結。</p>
+      </div>
+      <div class="item-card" data-category="code">
+        <span class="tag">網頁互動</span>
+        <h4>Before / After 滑桿</h4>
+        <p>左右拖曳直覺對比優化前後的視覺與數據差異。</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.item-card');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filterValue = btn.getAttribute('data-filter');
+
+        cards.forEach(card => {
+          const category = card.getAttribute('data-category');
+          if (filterValue === 'all' || category === filterValue) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>

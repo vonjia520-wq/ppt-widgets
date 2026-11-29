@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>互動元件 3：Before / After 對比滑桿</title>
+  <style>
+    /* 1. 簡報嵌入必備：透明背景 + 隱藏捲軸 */
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      background: transparent !important;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      overflow: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+    /* 2. 對比容器 */
+    .compare-container {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      height: 380px;
+      margin: 20px auto;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* 底層 (After) 與 上層 (Before) */
+    .layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+      text-align: center;
+    }
+
+    /* After 畫面（現代互動風） */
+    .layer-after {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+      color: #0f172a;
+    }
+
+    /* Before 畫面（傳統文字風） */
+    .layer-before {
+      background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+      color: #f8fafc;
+      clip-path: inset(0 50% 0 0);
+    }
+
+    .badge {
+      position: absolute;
+      top: 16px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .badge-before { left: 16px; background: rgba(0,0,0,0.5); color: #fff; }
+    .badge-after { right: 16px; background: #3b82f6; color: #fff; }
+
+    .layer h2 { font-size: 26px; margin-bottom: 12px; }
+    .layer p { font-size: 15px; max-width: 440px; line-height: 1.6; opacity: 0.9; }
+
+    /* 中央拖曳滑桿線與圓形把手 */
+    .slider-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      cursor: ew-resize;
+      z-index: 10;
+    }
+    .slider-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #3b82f6;
+      font-weight: bold;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="compare-container" id="compareBox">
+    <!-- After 層（底層） -->
+    <div class="layer layer-after">
+      <span class="badge badge-after">AFTER 互動簡報</span>
+      <h2>✨ 沉浸式互動體驗</h2>
+      <p>結合 3D 場景與即時網頁元件，讓觀眾透過點擊、篩選與拖曳主動探索資訊重點。</p>
+    </div>
+
+    <!-- Before 層（上層，隨滑桿裁切） -->
+    <div class="layer layer-before" id="beforeLayer">
+      <span class="badge badge-before">BEFORE 傳統簡報</span>
+      <h2>📄 靜態文字條列</h2>
+      <p>滿版條列式文字與單調白底，資訊密度過高，觀眾容易在三分鐘內失去注意力。</p>
+    </div>
+
+    <!-- 拖曳控制桿 -->
+    <div class="slider-line" id="sliderLine">
+      <div class="slider-handle">⇄</div>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById('compareBox');
+    const beforeLayer = document.getElementById('beforeLayer');
+    const sliderLine = document.getElementById('sliderLine');
+    let isDragging = false;
+
+    function updateSlider(clientX) {
+      const rect = container.getBoundingClientRect();
+      let offsetX = clientX - rect.left;
+      offsetX = Math.max(0, Math.min(offsetX, rect.width));
+      const percentage = (offsetX / rect.width) * 100;
+
+      sliderLine.style.left = `${percentage}%`;
+      beforeLayer.style.clipPath = `inset(0 ${100 - percentage}% 0 0)`;
+    }
+
+    container.addEventListener('mousedown', (e) => { isDragging = true; updateSlider(e.clientX); });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('mousemove', (e) => { if (isDragging) updateSlider(e.clientX); });
+
+    container.addEventListener('touchstart', (e) => { isDragging = true; updateSlider(e.touches[0].clientX); });
+    window.addEventListener('touchend', () => { isDragging = false; });
+    window.addEventListener('touchmove', (e) => { if (isDragging) updateSlider(e.touches[0].clientX); });
+  </script>
+
+</body>
+</html>
