@@ -15,14 +15,14 @@
     }
     html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
-    /* 2. 主容器：去掉大白框，讓卡片直接懸浮在 3D 牆面上 */
+    /* 2. 主容器 */
     .widget-container {
       max-width: 820px;
       margin: 10px auto;
       padding: 12px;
     }
 
-    /* 篩選按鈕列 */
+    /* 篩選按鈕列：字體加大加清楚 */
     .filter-bar {
       display: flex;
       gap: 10px;
@@ -30,35 +30,36 @@
       flex-wrap: wrap;
     }
     .filter-btn {
-      padding: 8px 18px;
+      padding: 9px 20px;
       border: 1px solid #cbd5e1;
-      background: rgba(255, 255, 255, 0.88);
-      color: #475569;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e293b;
       border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.25s ease;
-      box-shadow: 0 2px 8px rgba(30, 41, 59, 0.06);
+      box-shadow: 0 2px 8px rgba(30, 41, 59, 0.08);
     }
     .filter-btn:hover { background: #f1f5f9; }
     .filter-btn.active {
       background: #3b82f6;
       color: #ffffff;
       border-color: #3b82f6;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
     }
 
-    /* 卡片網格 */
+    /* 卡片網格：固定整齊的 2x2 田字型排列 */
     .grid {
-      display: grid;grid-template-columns: repeat(2, 1fr);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 16px;
     }
     .item-card {
-      background: rgba(255, 255, 255, 0.92);
-      padding: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 20px;
       border-radius: 14px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #cbd5e1;
       box-shadow: 0 6px 18px rgba(30, 41, 59, 0.08);
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
@@ -66,16 +67,26 @@
     .item-card.hidden { display: none; }
     .tag {
       display: inline-block;
-      font-size: 12px;
-      padding: 3px 10px;
+      font-size: 14px;
+      padding: 4px 12px;
       border-radius: 6px;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: bold;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .item-card h4 {
+      color: #0f172a;
+      font-size: 20px;
+      font-weight: 700;
       margin-bottom: 8px;
     }
-    .item-card h4 { color: #1e293b; font-size: 16px; margin-bottom: 6px; }
-    .item-card p { color: #64748b; font-size: 13px; line-height: 1.5; }
+    .item-card p {
+      color: #1e293b;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.6;
+    }
   </style>
 </head>
 <body>
